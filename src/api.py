@@ -3,7 +3,9 @@ import numpy as np
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 
 import src.face_recognition as face_recognition
-from src.storage import face_repo
+from src.storage import face_repo, photo_repo
+
+
 
 app = FastAPI()
 detector = face_recognition.create_detector()
@@ -26,4 +28,25 @@ async def register_face(event_id: str, selfie: UploadFile = File(...), x_guest_i
     embeding = face_recognition.get_embeding(recognizer, img, face)
     face_repo.save(event_id, x_guest_id, embeding)
 
-    return {"msg": "face saved"}
+    return {"status": "face saved"}
+
+@app.post("/api/guest/events/{event_id}/photos", status_code=201)
+async def upload_photo(event_id: str, photo: UploadFile = File(...), x_guest_id: str = Header(...)):
+    img_bytes = await photo.read()
+    img = decode_image(img_bytes)
+
+    saved_faces = face_repo.get_all(event_id)
+    faces_in_photo = face_recognition.detect_faces(detector, img)
+
+    tagged_guest_ids = []
+    for face in faces_in_photo:
+        embedding = face_recognition.get_embedding(recognizer, img, face)
+        for guest_id, enrolled_embedding in saved_faces.items():
+            score = face_recognition.get_similarity(recognizer, embedding, enrolled_embedding)
+            if face_recognition.is_same_person(score):
+                tagged_guest_ids.append(guest_id)
+                break
+
+    photo_id = photo_repo.save(event_id, x_guest_id, img_bytes, tagged_guest_ids)
+
+    return {"photoId": photo_id, "status": "photo uploaded", "taggedGuestIds": tagged_guest_ids}
