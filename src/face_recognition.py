@@ -21,7 +21,7 @@ def detect_faces(detector: cv2.FaceDetectorYN, image: np.ndarray):
     detector.setInputSize((w, h))
     _, faces = detector.detect(image)
 
-    return faces if faces != None else []
+    return faces if faces is not None else []
 
 def detect_siongle_face(detector: cv2.FaceDetectorYN, image: np.ndarray):
     faces = detect_faces(detector, image)

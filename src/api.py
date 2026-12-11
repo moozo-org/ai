@@ -72,5 +72,5 @@ async def list_photos(event_id: str, x_guest_id: str = Header(...), filter_: str
 async def get_photo(event_id: str, photo_id: str):
     photo = photo_repo.get(photo_id)
     if photo is None or photo["event_id"] != event_id:
-        raise HTTPException(status_code=404, detail="Photo non trouvée")
+        raise HTTPException(status_code=404, detail="photo not found")
     return Response(content=photo["image_bytes"], media_type="image/jpeg")
