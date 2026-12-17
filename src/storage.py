@@ -8,7 +8,7 @@ class FaceStorage:
     def __init__(self):
         self.embedings_by_event = {}
 
-    def save(self: FaceStorage, event_id: int, guest_id: int, embeding: np.ndarray):
+    def save(self, event_id: int, guest_id: int, embeding: np.ndarray):
         if event_id not in self.embedings_by_event:
             self.embedings_by_event[event_id] = {}
 
@@ -25,7 +25,7 @@ class PhotoRepo:
         self.photos_by_id = {}
         self.id_counter = itertools.count(1)
 
-    def save(self: PhotoRepo, event_id: int, uploader_guest_id, image_bytes, tagged_guest_ids):
+    def save(self, event_id: int, uploader_guest_id, image_bytes, tagged_guest_ids):
         photo_id = str(next(self.id_counter))
         self.photos_by_id[photo_id] = {
             "photo_id": photo_id,
