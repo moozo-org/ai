@@ -6,9 +6,11 @@ RECOGNIZER_MODEL_PATH = "models/face_recognition_sface_2021dec.onnx"
 COSINE_THRESHOLD = 0.363
 
 class NoFaceDetectedError(Exception):
-    pass
+    """Levée quand aucun visage n'est détecté dans une image."""
+
+
 class MultipleFacesDetectedError(Exception):
-    pass
+    """Levée quand plusieurs visages sont détectés alors qu'un seul est attendu."""
 
 def create_detector():
     return cv2.FaceDetectorYN.create(DETECTOR_MODEL_PATH, "", (320, 320))

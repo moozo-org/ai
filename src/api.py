@@ -41,7 +41,7 @@ async def upload_photo(event_id: str, photo: UploadFile = File(...), x_guest_id:
 
     tagged_guest_ids = []
     for face in faces_in_photo:
-        embedding = face_recognition.get_embedding(recognizer, img, face)
+        embedding = face_recognition.get_embeding(recognizer, img, face)
         for guest_id, enrolled_embedding in saved_faces.items():
             score = face_recognition.get_similarity(recognizer, embedding, enrolled_embedding)
             if face_recognition.is_same_person(score):
