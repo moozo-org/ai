@@ -20,6 +20,15 @@ def _register_face(event_id, guest_id, path):
         )
 
 
+def _upload_photo(event_id, guest_id, path):
+    with open(path, "rb") as photo_file:
+        return client.post(
+            f"/api/guest/events/{event_id}/photos",
+            headers={"x-guest-id": guest_id},
+            files={"photo": photo_file},
+        )
+
+
 def _encode_jpeg(image):
     _, encoded = cv2.imencode(".jpg", image)
     return encoded.tobytes()
@@ -49,6 +58,31 @@ def test_register_face_with_no_face_returns_400():
     )
 
     assert response.status_code == 400
+
+
+def test_upload_photo_tags_enrolled_guest():
+    _register_face("evt-identify-test", "guest-3", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
+
+    response = _upload_photo("evt-identify-test", "guest-3", f"{TEST_DATA_DIR}/tom_hanks/000004.jpg")
+
+    assert response.status_code == 201
+    assert "guest-3" in response.json()["taggedGuestIds"]
+
+
+def test_upload_photo_does_not_tag_unenrolled_person():
+    _register_face("evt-identify-test-2", "guest-4", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
+
+    response = _upload_photo("evt-identify-test-2", "guest-4", f"{TEST_DATA_DIR}/brad_pitt/000003.jpg")
+
+    assert response.status_code == 201
+    assert response.json()["taggedGuestIds"] == []
+
+
+def test_upload_photo_with_no_enrolled_faces_returns_empty_tags():
+    response = _upload_photo("evt-empty-gallery", "guest-5", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
+
+    assert response.status_code == 201
+    assert response.json()["taggedGuestIds"] == []
 
 
 def test_register_face_with_multiple_faces_returns_400():
