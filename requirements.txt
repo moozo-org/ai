@@ -1,7 +1,7 @@
-opencv-python
-pytest
-pytest-cov
-fastapi
-uvicorn[standard]
-python-multipart
-httpx
+opencv-python==5.1.0.95
+pytest==9.2.0
+pytest-cov==7.1.0
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34
+httpx==0.29.0
