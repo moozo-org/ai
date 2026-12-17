@@ -6,9 +6,11 @@ RECOGNIZER_MODEL_PATH = "models/face_recognition_sface_2021dec.onnx"
 COSINE_THRESHOLD = 0.363
 
 class NoFaceDetectedError(Exception):
-    pass
+    """Levée quand aucun visage n'est détecté dans une image."""
+
+
 class MultipleFacesDetectedError(Exception):
-    pass
+    """Levée quand plusieurs visages sont détectés alors qu'un seul est attendu."""
 
 def create_detector():
     return cv2.FaceDetectorYN.create(DETECTOR_MODEL_PATH, "", (320, 320))
@@ -21,7 +23,7 @@ def detect_faces(detector: cv2.FaceDetectorYN, image: np.ndarray):
     detector.setInputSize((w, h))
     _, faces = detector.detect(image)
 
-    return faces if faces != None else []
+    return faces if faces is not None else []
 
 def detect_siongle_face(detector: cv2.FaceDetectorYN, image: np.ndarray):
     faces = detect_faces(detector, image)
