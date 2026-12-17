@@ -4,7 +4,7 @@ class FaceStorage:
     def __init__(self):
         self._embedings_by_event = {}
 
-    def save(self: FaceStorage, event_id: int, guest_id: int, embeding: np.ndarray):
+    def save(self, event_id: int, guest_id: int, embeding: np.ndarray):
         if event_id not in self._embedings_by_event:
             self._embedings_by_event[event_id] = {}
 
