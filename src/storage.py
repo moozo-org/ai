@@ -4,22 +4,26 @@ import itertools
 import time
 
 
+# Stockage en memoire : les donnees sont perdues au redemarrage du service.
+# A remplacer par une vraie base de donnees (MongoDB) avant la mise en production.
 class FaceStorage:
     def __init__(self):
-        self.embedings_by_event = {}
+        self._embeddings_by_event = {}
 
     def save(self, event_id: int, guest_id: int, embeding: np.ndarray):
-        if event_id not in self.embedings_by_event:
-            self.embedings_by_event[event_id] = {}
+        if event_id not in self._embeddings_by_event:
+            self._embeddings_by_event[event_id] = {}
 
-        self.embedings_by_event[event_id][guest_id] = embeding
+        self._embeddings_by_event[event_id][guest_id] = embeding
 
     def get_all(self, event_id):
-        return self.embedings_by_event.get(event_id, {})
+        return self._embeddings_by_event.get(event_id, {})
 
 face_repo = FaceStorage()
 
 
+# Stockage en memoire : les donnees sont perdues au redemarrage du service.
+# A remplacer par une vraie base de donnees (MongoDB) avant la mise en production.
 class PhotoRepo:
     def __init__(self):
         self.photos_by_id = {}

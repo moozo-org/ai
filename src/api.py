@@ -50,11 +50,17 @@ async def upload_photo(event_id: str, photo: UploadFile = File(...), x_guest_id:
     tagged_guest_ids = []
     for face in faces_in_photo:
         embedding = face_recognition.get_embeding(recognizer, img, face)
+
+        best_guest_id = None
+        best_score = None
         for guest_id, enrolled_embedding in saved_faces.items():
             score = face_recognition.get_similarity(recognizer, embedding, enrolled_embedding)
-            if face_recognition.is_same_person(score):
-                tagged_guest_ids.append(guest_id)
-                break
+            if face_recognition.is_same_person(score) and (best_score is None or score > best_score):
+                best_guest_id = guest_id
+                best_score = score
+
+        if best_guest_id is not None:
+            tagged_guest_ids.append(best_guest_id)
 
     photo_id = photo_repo.save(event_id, x_guest_id, img_bytes, tagged_guest_ids)
 
