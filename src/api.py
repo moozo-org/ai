@@ -77,6 +77,11 @@ async def list_photos(event_id: str, x_guest_id: str = Header(...), filter_: str
         photos = [photo for photo in photos if x_guest_id in photo["tagged_guest_ids"]]
     elif guest_id is not None:
         photos = [photo for photo in photos if guest_id in photo["tagged_guest_ids"]]
+    else:
+        photos = [
+            photo for photo in photos
+            if photo["uploader_guest_id"] == x_guest_id or x_guest_id in photo["tagged_guest_ids"]
+        ]
 
     return [
         {"photoId": photo["photo_id"], "taggedGuestIds": photo["tagged_guest_ids"], "uploadedAt": photo["uploaded_at"]}
@@ -84,8 +89,13 @@ async def list_photos(event_id: str, x_guest_id: str = Header(...), filter_: str
     ]
 
 @app.get("/api/guest/events/{event_id}/photos/{photo_id}")
-async def get_photo(event_id: str, photo_id: str):
+async def get_photo(event_id: str, photo_id: str, x_guest_id: str = Header(...)):
     photo = photo_repo.get(photo_id)
     if photo is None or photo["event_id"] != event_id:
         raise HTTPException(status_code=404, detail="photo not found")
+
+    is_involved = photo["uploader_guest_id"] == x_guest_id or x_guest_id in photo["tagged_guest_ids"]
+    if not is_involved:
+        raise HTTPException(status_code=404, detail="photo not found")
+
     return Response(content=photo["image_bytes"], media_type="image/jpeg")

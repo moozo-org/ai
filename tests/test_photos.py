@@ -71,11 +71,30 @@ def test_list_photos_filter_by_guest_id_query_param():
     assert len(response.json()) == 1
 
 
+def test_list_photos_with_no_filter_returns_only_my_photos():
+    _register_face("evt-list-default-test", "guest-tagged", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
+    _upload_photo("evt-list-default-test", "uploader-a", f"{TEST_DATA_DIR}/tom_hanks/000004.jpg")
+    _upload_photo("evt-list-default-test", "uploader-b", f"{TEST_DATA_DIR}/brad_pitt/000003.jpg")
+
+    response = client.get(
+        "/api/guest/events/evt-list-default-test/photos",
+        headers={"x-guest-id": "guest-tagged"},
+    )
+
+    assert response.status_code == 200
+    photos = response.json()
+    assert len(photos) == 1
+    assert "guest-tagged" in photos[0]["taggedGuestIds"]
+
+
 def test_get_photo_returns_image_bytes():
     upload_response = _upload_photo("evt-get-photo-test", "uploader", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
     photo_id = upload_response.json()["photoId"]
 
-    response = client.get(f"/api/guest/events/evt-get-photo-test/photos/{photo_id}")
+    response = client.get(
+        f"/api/guest/events/evt-get-photo-test/photos/{photo_id}",
+        headers={"x-guest-id": "uploader"},
+    )
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/jpeg"
@@ -84,7 +103,10 @@ def test_get_photo_returns_image_bytes():
 
 
 def test_get_photo_unknown_id_returns_404():
-    response = client.get("/api/guest/events/evt-get-photo-test/photos/does-not-exist")
+    response = client.get(
+        "/api/guest/events/evt-get-photo-test/photos/does-not-exist",
+        headers={"x-guest-id": "uploader"},
+    )
 
     assert response.status_code == 404
 
@@ -93,6 +115,30 @@ def test_get_photo_wrong_event_returns_404():
     upload_response = _upload_photo("evt-get-photo-real-event", "uploader", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
     photo_id = upload_response.json()["photoId"]
 
-    response = client.get(f"/api/guest/events/evt-other-event/photos/{photo_id}")
+    response = client.get(
+        f"/api/guest/events/evt-other-event/photos/{photo_id}",
+        headers={"x-guest-id": "uploader"},
+    )
+
+    assert response.status_code == 404
+
+
+def test_get_photo_without_guest_header_is_rejected():
+    upload_response = _upload_photo("evt-get-photo-no-header-test", "uploader", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
+    photo_id = upload_response.json()["photoId"]
+
+    response = client.get(f"/api/guest/events/evt-get-photo-no-header-test/photos/{photo_id}")
+
+    assert response.status_code == 422
+
+
+def test_get_photo_as_uninvolved_guest_returns_404():
+    upload_response = _upload_photo("evt-get-photo-uninvolved-test", "uploader", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
+    photo_id = upload_response.json()["photoId"]
+
+    response = client.get(
+        f"/api/guest/events/evt-get-photo-uninvolved-test/photos/{photo_id}",
+        headers={"x-guest-id": "someone-else"},
+    )
 
     assert response.status_code == 404
