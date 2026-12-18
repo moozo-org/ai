@@ -12,13 +12,22 @@ app = FastAPI()
 detector = face_recognition.create_detector()
 recognizer = face_recognition.create_recognizer()
 
+MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
+
 def decode_image(img_bytes):
     array = np.frombuffer(img_bytes, dtype="uint8")
     return cv2.imdecode(array, cv2.IMREAD_COLOR)
 
 @app.post("/api/guest/events/{event_id}/face", status_code=201)
 async def register_face(event_id: str, selfie: UploadFile = File(...), x_guest_id: str = Header(...)):
-    img = decode_image(await selfie.read())
+    selfie_bytes = await selfie.read()
+    if len(selfie_bytes) > MAX_UPLOAD_SIZE_BYTES:
+        raise HTTPException(status_code=400, detail="file too large")
+
+    img = decode_image(selfie_bytes)
+    if img is None:
+        raise HTTPException(status_code=400, detail="invalid image")
+
     try:
         face = face_recognition.detect_siongle_face(detector, img)
     except face_recognition.NoFaceDetectedError:
@@ -42,11 +51,17 @@ async def upload_photo(event_id: str, photo: UploadFile = File(...), x_guest_id:
     tagged_guest_ids = []
     for face in faces_in_photo:
         embedding = face_recognition.get_embeding(recognizer, img, face)
+
+        best_guest_id = None
+        best_score = None
         for guest_id, enrolled_embedding in saved_faces.items():
             score = face_recognition.get_similarity(recognizer, embedding, enrolled_embedding)
-            if face_recognition.is_same_person(score):
-                tagged_guest_ids.append(guest_id)
-                break
+            if face_recognition.is_same_person(score) and (best_score is None or score > best_score):
+                best_guest_id = guest_id
+                best_score = score
+
+        if best_guest_id is not None:
+            tagged_guest_ids.append(best_guest_id)
 
     photo_id = photo_repo.save(event_id, x_guest_id, img_bytes, tagged_guest_ids)
 

@@ -60,6 +60,16 @@ def test_register_face_with_no_face_returns_400():
     assert response.status_code == 400
 
 
+def test_register_face_with_invalid_image_returns_400():
+    response = client.post(
+        "/api/guest/events/evt-test/face",
+        headers={"x-guest-id": "guest-1"},
+        files={"selfie": ("not-an-image.jpg", b"this is not a valid image", "image/jpeg")},
+    )
+
+    assert response.status_code == 400
+
+
 def test_upload_photo_tags_enrolled_guest():
     _register_face("evt-identify-test", "guest-3", f"{TEST_DATA_DIR}/tom_hanks/000002.jpg")
 
