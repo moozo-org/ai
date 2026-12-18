@@ -1,0 +1,7 @@
+.venv/
+**/__pycache__/
+postman/
+models/*.onnx
+.pytest_cache/
+.coverage
+coverage.xml
