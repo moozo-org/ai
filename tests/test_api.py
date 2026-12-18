@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 from fastapi.testclient import TestClient
 
-from src.api import app
+from src.api import MAX_UPLOAD_SIZE_BYTES, app
 from src.storage import face_repo
 
 client = TestClient(app)
@@ -65,6 +65,18 @@ def test_register_face_with_invalid_image_returns_400():
         "/api/guest/events/evt-test/face",
         headers={"x-guest-id": "guest-1"},
         files={"selfie": ("not-an-image.jpg", b"this is not a valid image", "image/jpeg")},
+    )
+
+    assert response.status_code == 400
+
+
+def test_register_face_with_file_too_large_returns_400():
+    oversized_bytes = b"\x00" * (MAX_UPLOAD_SIZE_BYTES + 1)
+
+    response = client.post(
+        "/api/guest/events/evt-test/face",
+        headers={"x-guest-id": "guest-1"},
+        files={"selfie": ("too_large.jpg", oversized_bytes, "image/jpeg")},
     )
 
     assert response.status_code == 400
