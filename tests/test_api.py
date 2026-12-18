@@ -51,6 +51,16 @@ def test_register_face_with_no_face_returns_400():
     assert response.status_code == 400
 
 
+def test_register_face_with_invalid_image_returns_400():
+    response = client.post(
+        "/api/guest/events/evt-test/face",
+        headers={"x-guest-id": "guest-1"},
+        files={"selfie": ("not-an-image.jpg", b"this is not a valid image", "image/jpeg")},
+    )
+
+    assert response.status_code == 400
+
+
 def test_register_face_with_multiple_faces_returns_400():
     face_a = cv2.resize(cv2.imread(f"{TEST_DATA_DIR}/tom_hanks/000002.jpg"), (300, 300))
     face_b = cv2.resize(cv2.imread(f"{TEST_DATA_DIR}/brad_pitt/000003.jpg"), (300, 300))
